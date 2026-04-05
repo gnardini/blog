@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import React from 'react';
-import { AiOutlineGithub, AiOutlineTwitter } from 'react-icons/ai';
+import { AiOutlineGithub, AiOutlineLinkedin, AiOutlineTwitter } from 'react-icons/ai';
 
 const Header: React.FC = () => {
   const router = useRouter();
@@ -26,7 +26,7 @@ const Header: React.FC = () => {
         <h1 className="text-4xl font-semibold tracking-wide sm:tracking-widest">GONZA NARDINI</h1>
       </div>
       <div className="flex flex-wrap justify-center items-center">
-        <Link
+        {/* <Link
           href="/blog"
           className="text-xl font-medium text-text-primary hover:underline hover:text-primary-accent mx-3 my-2"
         >
@@ -40,6 +40,14 @@ const Header: React.FC = () => {
           className="text-xl text-text-primary hover:text-primary-accent mx-3 my-2"
         >
           <AiOutlineTwitter />
+        </a> */}
+        <a
+          href="https://www.linkedin.com/in/gnardini/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-xl text-text-primary hover:text-primary-accent mx-3 my-2"
+        >
+          <AiOutlineLinkedin />
         </a>
         <div className="w-[1px] h-4 bg-gray-500 mx-3 hidden md:block" />
         <a
