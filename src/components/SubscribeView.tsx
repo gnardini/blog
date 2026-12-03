@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
+import { useAnalyticsContext } from '../shared/analytics/AnalyticsProvider';
 import { useSubscriptionQuery } from '../queries/subscription/useSubscriptionQuery';
-import { primaryAccent } from '../utils/colors';
 
 interface SubscribeViewProps {
   className?: string;
@@ -9,16 +9,18 @@ interface SubscribeViewProps {
 export const SubscribeView: React.FC<SubscribeViewProps> = ({ className = '' }) => {
   const [email, setEmail] = useState('');
   const [subscriptionSuccess, setSubscriptionSuccess] = useState(false);
+  const { logEvent } = useAnalyticsContext();
   const { execute, loading, error } = useSubscriptionQuery();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      const result = await execute({ email });
+      await execute({ email });
+      logEvent({ name: 'subscribe', group: 'blog' });
       setSubscriptionSuccess(true);
       setEmail('');
-    } catch (err) {
-      console.error('Subscription failed:', err);
+    } catch {
+      // The subscription hook exposes the failure to the form.
     }
   };
 
@@ -38,7 +40,7 @@ export const SubscribeView: React.FC<SubscribeViewProps> = ({ className = '' }) 
             className="mt-1 p-1 text-black outline-primary-accent block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"
           />
           {subscriptionSuccess ? (
-            <p className="w-full py-1 px-4 text-xl font-medium text-center" style={{ color: primaryAccent }}>
+            <p className="w-full py-1 px-4 text-xl font-medium text-center text-primary-accent">
               Subscription successful!
             </p>
           ) : (
@@ -46,7 +48,6 @@ export const SubscribeView: React.FC<SubscribeViewProps> = ({ className = '' }) 
               type="submit"
               disabled={loading}
               className={`w-full py-1 px-4 text-xl border border-transparent rounded-md shadow-sm font-medium text-black bg-primary-accent hover:bg-opacity-90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-accent`}
-              style={{ backgroundColor: primaryAccent }}
             >
               {loading ? 'Subscribing...' : 'Subscribe'}
             </button>

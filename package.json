@@ -3,43 +3,42 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "tsc && next dev -p 3200",
-    "build": "next build",
-    "start": "next start -p 3200",
-    "lint": "next lint",
-    "format": "prettier --write src"
+    "dev": "npm run build && node --env-file-if-exists=.env dist/server.mjs",
+    "typecheck": "tsc --noEmit",
+    "build": "npm run typecheck && npm run build:assets && npm run build:server",
+    "build:assets": "esbuild src/client.tsx --bundle --minify --outfile=dist/assets/client.js && tailwindcss -i src/styles/globals.css -o dist/assets/site.css --minify",
+    "build:server": "esbuild src/server/index.tsx --bundle --platform=node --packages=external --format=esm --outfile=dist/server.mjs && esbuild src/server/db/migrations/*.ts --format=cjs --outdir=dist/migrations",
+    "start": "node dist/server.mjs",
+    "format": "prettier --write src/components src/views src/server src/*.tsx",
+    "test": "node --test"
   },
   "dependencies": {
-    "autoprefixer": "10.4.14",
-    "axios": "^1.3.5",
+    "@fastify/static": "^8",
+    "@gnardini/shared": "https://packages.gnardini.com/shared/0.5.2.tgz",
+    "fastify": "^5",
     "jsonwebtoken": "^9.0.2",
     "knex": "^2.4.2",
-    "next": "13.3.0",
-    "node-cron": "^3.0.2",
     "pg": "^8.11.3",
-    "postcss": "8.4.21",
-    "prettier": "^3.3.3",
-    "react": "18.2.0",
+    "react": "^18.3.1",
     "react-device-detect": "^2.2.3",
-    "react-dom": "18.2.0",
-    "react-icons": "^4.8.0",
+    "react-dom": "^18.3.1",
+    "react-icons": "^5.7.0",
     "react-markdown": "^8.0.7",
     "rehype-raw": "^6.1.1",
-    "tailwindcss": "3.3.1",
-    "typescript": "5.0.4",
-    "uuid": "^9.0.0",
-    "uuidv7": "^1.0.1",
-    "zod": "^3.23.8"
+    "zod": "^3.25.0"
   },
   "devDependencies": {
     "@types/jsonwebtoken": "^9.0.6",
-    "@types/knex": "^0.16.1",
-    "@types/node": "18.15.11",
-    "@types/node-cron": "^3.0.7",
-    "@types/react": "18.0.33",
-    "@types/react-dom": "18.0.11",
-    "@types/uuid": "^9.0.2",
-    "eslint": "8.38.0",
-    "eslint-config-next": "13.3.0"
-  }
+    "@types/node": "^22",
+    "@types/react": "^18",
+    "@types/react-dom": "^18",
+    "esbuild": "^0.27.0",
+    "prettier": "^3.3.3",
+    "tailwindcss": "^3.4.0",
+    "typescript": "~5.9.0"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "npm@10.9.9"
 }

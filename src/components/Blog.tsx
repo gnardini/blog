@@ -1,5 +1,4 @@
-import { Post } from '@/pages/blog';
-import Link from 'next/link';
+import type { Post } from '../types/post';
 import React from 'react';
 import { slugify } from '../utils/slugify';
 
@@ -17,12 +16,12 @@ const Blog: React.FC<BlogProps> = ({ posts }) => {
           {posts.map((post, index) => (
             <li key={index}>
               <div className="flex flex-col sm:flex-row sm:items-center">
-                <Link
+                <a
                   className="text-2xl font-normal hover:underline"
                   href={`/blog/${slugify(post.title)}`}
                 >
                   {post.title}
-                </Link>
+                </a>
                 <span className="text-text-secondary sm:ml-4 mt-1 sm:mt-0">{post.date}</span>
               </div>
             </li>
