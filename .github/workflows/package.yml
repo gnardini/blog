@@ -1,0 +1,83 @@
+name: Shared package
+
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      release_run_id:
+        description: Successful Shared package workflow run containing the archive to publish
+        required: true
+        type: string
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm pack --dry-run
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          registry-url: https://npm.pkg.github.com
+          cache: npm
+      - run: npm ci
+      - name: Publish the tagged version
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          test "$GITHUB_REF_NAME" = "v$(node -p 'require("./package.json").version')"
+          archive=$(npm pack --silent)
+          npm publish "$archive"
+          npm view @gnardini/shared@"${GITHUB_REF_NAME#v}" dist.tarball --json > package-tarball.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shared-package
+          path: |
+            *.tgz
+            package-tarball.json
+          if-no-files-found: error
+
+  host:
+    if: always() && (needs.publish.result == 'success' || github.event_name == 'workflow_dispatch')
+    needs: publish
+    runs-on: ubuntu-latest
+    concurrency:
+      group: shared-package-host
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: shared-package
+          path: release
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: ${{ inputs.release_run_id || github.run_id }}
+      - name: Publish and verify the HTTPS archive
+        env:
+          COOLIFY_PACKAGE_PUBLISH_TOKEN: ${{ secrets.COOLIFY_PACKAGE_PUBLISH_TOKEN }}
+        run: python3 scripts/publish-static-package.py release/*.tgz

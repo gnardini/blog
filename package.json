@@ -1,0 +1,67 @@
+{
+  "name": "@gnardini/shared",
+  "version": "0.5.2",
+  "description": "Shared React SSR and Fastify helpers",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gnardini/shared.git"
+  },
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    "./ssr/renderPage": {
+      "types": "./dist/ssr/renderPage.d.ts",
+      "default": "./dist/ssr/renderPage.js"
+    },
+    "./ssr/hydratePage": {
+      "types": "./dist/ssr/hydratePage.d.ts",
+      "default": "./dist/ssr/hydratePage.js"
+    },
+    "./server/apiRoutes": {
+      "types": "./dist/server/apiRoutes.d.ts",
+      "default": "./dist/server/apiRoutes.js"
+    },
+    "./server/reportError": {
+      "types": "./dist/server/reportError.d.ts",
+      "default": "./dist/server/reportError.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.package.json",
+    "prepack": "npm run build"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "peerDependencies": {
+    "fastify": "^5",
+    "react": "^18",
+    "react-dom": "^18",
+    "zod": "^3"
+  },
+  "peerDependenciesMeta": {
+    "fastify": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    },
+    "zod": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/react": "^18",
+    "@types/react-dom": "^18",
+    "fastify": "^5",
+    "react": "^18",
+    "react-dom": "^18",
+    "typescript": "~5.1.6",
+    "zod": "^3"
+  }
+}
