@@ -1,10 +1,7 @@
-/** @type {import('tailwindcss').Config} */
-module.exports = {
-  content: [
-    './src/pages/**/*.{js,ts,jsx,tsx}',
-    './src/components/**/*.{js,ts,jsx,tsx}',
-    './src/app/**/*.{js,ts,jsx,tsx}',
-  ],
+import type { Config } from 'tailwindcss';
+
+export default {
+  content: ['./src/*.{ts,tsx}', './src/{components,views}/**/*.{ts,tsx}'],
   theme: {
     extend: {
       colors: {
@@ -19,4 +16,4 @@ module.exports = {
     },
   },
   plugins: [],
-};
+} satisfies Config;
